@@ -4,18 +4,45 @@
 
 **Set up a fresh Fedora install from one config file.**
 
-You describe *what* you want in `tweed.yaml` (packages,
-repos, Flatpaks, GNOME settings...), grouped into **modules** and **profiles**,
+You describe *what* you want in `tweed.yaml`  grouped into **modules** and **profiles**,
 and tweed works out what's missing and applies only that.
 
-```console
-$ tweed apply --profile workstation --dry-run
-==> module base
-  • dnf.conf: defaultyes=True (already done)
-  dnf: 15 package(s)
-  [dry-run] $ sudo dnf install -y --skip-unavailable fzf zoxide tldr
-  ...
-==> summary: 12 applied, 9 already done, 0 failed
+## Configuration
+
+A config has `profiles` and `modules`. Unknown keys are an error, so typos fail loudly.
+See [`configs/tweed.yaml`](configs/tweed.yaml) for the full default setup and
+[`docs/config.md`](docs/config.md) for the reference.
+
+```yaml
+profiles:
+  <name>: [<module>, <module>, ...]   # applied in this order
+
+modules:
+  <name>:
+    description: <text shown by `tweed list`>
+    dnf_config:  {<key>: "<value>"}
+    repos:       [<repo>, ...]
+    upgrade:     true | false
+    dnf:         [<package>, ...]
+    flatpak:     [<app id>, ...]
+    gsettings:   [{schema, key, value}, ...]
+    commands:    [{name, run, unless, sudo}, ...]
+```
+
+**Example configuration:**
+```yaml
+profiles:
+  server: [base, shell]
+
+modules:
+  shell:
+    repos:
+      - copr: atim/starship
+    dnf: [fish, starship]
+    commands:
+      - name: set fish as login shell
+        run: sudo chsh -s /usr/bin/fish "$USER"
+        unless: getent passwd "$USER" | grep -q fish
 ```
 
 ## Features
@@ -61,26 +88,6 @@ tweed init                                    # copy the default config to ~/.co
 | `-c, --config` | Use a specific config file |
 
 Config lookup order: `--config` → `~/.config/tweed/tweed.yaml` → built-in default.
-
-## Configuration
-
-See [`configs/tweed.yaml`](configs/tweed.yaml) for the full default setup and
-[`docs/config.md`](docs/config.md) for the reference.
-
-```yaml
-profiles:
-  server: [base, shell]
-
-modules:
-  shell:
-    repos:
-      - copr: atim/starship
-    dnf: [fish, starship]
-    commands:
-      - name: set fish as login shell
-        run: sudo chsh -s /usr/bin/fish "$USER"
-        unless: getent passwd "$USER" | grep -q fish
-```
 
 ## Requirements
 
