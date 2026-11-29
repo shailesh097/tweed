@@ -5,6 +5,11 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-30
+
+### Added
+- Added ~/.local/bin to fish PATH variable
+
 ## [0.2.1] - 2026-11-27
 
 ### Added
