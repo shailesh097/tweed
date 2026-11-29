@@ -9,9 +9,9 @@
 # Requires Fedora 41+ (dnf5).
 
 profiles:
-  workstation:        [base, shell, desktop, dev, apps, nvidia]
+  workstation: [base, shell, desktop, dev, apps, nvidia]
   workstation-no-gpu: [base, shell, desktop, dev, apps]
-  server:             [base, shell]
+  server: [base, shell]
 
 modules:
   base:
@@ -23,8 +23,25 @@ modules:
       - builtin: rpmfusion-free
       - builtin: rpmfusion-nonfree
       - builtin: flathub
-    upgrade: true   # dnf upgrade once the repos are set up (skip with --no-upgrade)
-    dnf: [curl, wget, git, neovim, fzf, btop, nvtop, fastfetch, zoxide, tldr, eza, npm, rsync, unzip, make]
+    upgrade: true # dnf upgrade once the repos are set up (skip with --no-upgrade)
+    dnf:
+      [
+        curl,
+        wget,
+        git,
+        neovim,
+        fzf,
+        btop,
+        nvtop,
+        fastfetch,
+        zoxide,
+        tldr,
+        eza,
+        npm,
+        rsync,
+        unzip,
+        make,
+      ]
     commands:
       - name: create ~/Workspace
         run: mkdir -p "$HOME/Workspace"
@@ -42,6 +59,9 @@ modules:
       - name: set fish as login shell
         run: sudo chsh -s /usr/bin/fish "$USER"
         unless: getent passwd "$USER" | grep -q '/usr/bin/fish$'
+      - name: add ~/.local/bin to fish PATH
+        run: fish -c 'fish_add_path ~/.local/bin'
+        unless: fish -c 'contains ~/.local/bin $fish_user_path'
 
   desktop:
     description: GNOME tweaks, extensions from Fedora repos, power settings, kitty
