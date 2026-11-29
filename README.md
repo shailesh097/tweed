@@ -4,7 +4,7 @@
 
 **Set up a fresh Fedora install from one config file.**
 
-You describe *what* you want in `tweed.yaml`  grouped into **modules** and **profiles**,
+You describe *what* you want in `tweed.yaml`(default location: `~/.config/tweed/tweed.yaml`)  grouped into **modules** and **profiles**,
 and tweed works out what's missing and applies only that.
 
 ## Configuration
