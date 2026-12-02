@@ -54,14 +54,20 @@ modules:
     description: fish shell and Starship prompt
     repos:
       - copr: atim/starship
+
     dnf: [fish, starship]
+
     commands:
       - name: set fish as login shell
         run: sudo chsh -s /usr/bin/fish "$USER"
         unless: getent passwd "$USER" | grep -q '/usr/bin/fish$'
+
       - name: add ~/.local/bin to fish PATH
-        run: fish -c 'fish_add_path ~/.local/bin'
-        unless: fish -c 'contains ~/.local/bin $fish_user_path'
+        # fish_add_path exits 1 when it changes nothing (already on PATH) or
+        # when the directory is missing, so skip when it is already on PATH
+        # and create the directory first.
+        run: mkdir -p ~/.local/bin && fish -c 'fish_add_path ~/.local/bin'
+        unless: fish -c 'contains ~/.local/bin $PATH'
 
   desktop:
     description: GNOME tweaks, extensions from Fedora repos, power settings, kitty
