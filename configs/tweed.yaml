@@ -41,6 +41,8 @@ modules:
         rsync,
         unzip,
         make,
+        golang,
+        golangci-lint,
       ]
     commands:
       - name: create ~/Workspace
