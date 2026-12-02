@@ -180,7 +180,11 @@ func runApply(ctx context.Context, args []string, log *ui.Logger) error {
 	r.OnRun = func(c runner.Cmd) { log.Command(dry, c.String()) }
 	sum, err := steps.Execute(ctx, cfg, selected, r, log, steps.Options{KeepGoing: keepGoing, NoUpgrade: noUpgrade})
 	if dry {
-		log.Header("summary: %d would change, %d already done", sum.Applied, sum.Skipped)
+		if sum.Unchecked > 0 {
+			log.Header("summary: %d would change, %d already done, %d could not be checked", sum.Applied, sum.Skipped, sum.Unchecked)
+		} else {
+			log.Header("summary: %d would change, %d already done", sum.Applied, sum.Skipped)
+		}
 		log.Info("dry run: nothing was changed")
 	} else {
 		log.Header("summary: %s", sum)

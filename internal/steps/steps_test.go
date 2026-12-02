@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/shailesh097/tweed/internal/config"
@@ -223,5 +224,37 @@ func TestExecuteNoUpgrade(t *testing.T) {
 	}
 	if want := []string{"sudo dnf upgrade -y --refresh"}; !reflect.DeepEqual(f.Ran, want) {
 		t.Errorf("Ran = %v, want %v", f.Ran, want)
+	}
+}
+
+func TestExecuteDryRunWarnsWhenCheckFails(t *testing.T) {
+	cfg := &config.Config{Modules: map[string]config.Module{
+		"m": {GSettings: []config.GSetting{{Schema: "org.example", Key: "k", Value: "true"}}},
+	}}
+	var buf bytes.Buffer
+	log := &ui.Logger{Out: &buf, Err: &buf}
+	f := &runner.Fake{Dry: true} // no responses: the gsettings check fails
+
+	sum, err := Execute(ctx, cfg, []string{"m"}, f, log, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum.Unchecked != 1 || sum.Applied != 1 {
+		t.Errorf("sum = %+v, want 1 unchecked and 1 applied", sum)
+	}
+	if !strings.Contains(buf.String(), "could not check state") {
+		t.Errorf("no warning in dry-run output:\n%s", buf.String())
+	}
+	if want := []string{"gsettings set org.example k true"}; !reflect.DeepEqual(f.Ran, want) {
+		t.Errorf("Ran = %v, want %v", f.Ran, want)
+	}
+}
+
+func TestSummaryStringMentionsUnchecked(t *testing.T) {
+	if got := (Summary{Applied: 1}).String(); strings.Contains(got, "could not be checked") {
+		t.Errorf("String() = %q, should not mention unchecked steps when there are none", got)
+	}
+	if got := (Summary{Applied: 1, Unchecked: 2}).String(); !strings.Contains(got, "2 could not be checked") {
+		t.Errorf("String() = %q, want it to mention 2 unchecked steps", got)
 	}
 }
