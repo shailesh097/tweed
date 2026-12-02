@@ -50,10 +50,10 @@
 
 ## v0.2.3: Fixes and housekeeping
 
-- [ ] Remove the hardcoded git name and email from the built-in `configs/tweed.yaml`
+- [x] Remove the hardcoded git name and email from the built-in `configs/tweed.yaml`
       (anyone running the default profile would commit as you). Keep them in your own
       `~/.config/tweed/tweed.yaml` until v0.5 adds variables.
-- [ ] fish PATH step: check `$fish_user_paths`, not `$PATH`. On a fresh install tweed runs from
+- [x] fish PATH step: check `$fish_user_paths`, not `$PATH`. On a fresh install tweed runs from
       bash, whose default `~/.bashrc` already puts `~/.local/bin` on `PATH`, so the current
       `unless` passes and the step never runs. Use `set -Up fish_user_paths ~/.local/bin`.
 - [ ] Show `Check` errors during `--dry-run` as warnings (today a missing `flatpak` binary just looks like "would change")

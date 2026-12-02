@@ -12,11 +12,18 @@ import (
 // Summary counts what happened during an apply.
 type Summary struct {
 	Applied, Skipped, Failed int
+	// Unchecked counts steps whose Check returned an error, so their state is
+	// unknown. They are still applied (or, in dry-run, shown as would-change).
+	Unchecked int
 }
 
 // String formats the summary for the end-of-run report.
 func (s Summary) String() string {
-	return fmt.Sprintf("%d applied, %d already done, %d failed", s.Applied, s.Skipped, s.Failed)
+	out := fmt.Sprintf("%d applied, %d already done, %d failed", s.Applied, s.Skipped, s.Failed)
+	if s.Unchecked > 0 {
+		out += fmt.Sprintf(", %d could not be checked", s.Unchecked)
+	}
+	return out
 }
 
 // Options controls Execute.
@@ -40,8 +47,9 @@ func Execute(ctx context.Context, cfg *config.Config, modules []string, r runner
 				continue
 			}
 			done, err := st.Check(ctx, r)
-			if err != nil && !r.DryRun() {
-				log.Warn("%s: could not check state (%v); applying anyway", st.Describe(), err)
+			if err != nil {
+				sum.Unchecked++
+				warnCheckFailed(log, st, err, r.DryRun())
 			}
 			if done {
 				sum.Skipped++
@@ -67,4 +75,15 @@ func Execute(ctx context.Context, cfg *config.Config, modules []string, r runner
 		}
 	}
 	return sum, firstErr
+}
+
+// warnCheckFailed reports a Check error. In dry-run nothing earlier in the
+// run was really applied, so a check can fail just because it depends on an
+// earlier step (e.g. flatpak not installed yet); the hint says so.
+func warnCheckFailed(log *ui.Logger, st Step, err error, dry bool) {
+	if dry {
+		log.Warn("%s: could not check state (%v); if an earlier step installs what this needs, a real run will be fine", st.Describe(), err)
+		return
+	}
+	log.Warn("%s: could not check state (%v); applying anyway", st.Describe(), err)
 }
