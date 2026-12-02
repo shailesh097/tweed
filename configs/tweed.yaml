@@ -64,11 +64,13 @@ modules:
         unless: getent passwd "$USER" | grep -q '/usr/bin/fish$'
 
       - name: add ~/.local/bin to fish PATH
-        # fish_add_path exits 1 when it changes nothing (already on PATH) or
-        # when the directory is missing, so skip when it is already on PATH
-        # and create the directory first.
-        run: mkdir -p ~/.local/bin && fish -c 'fish_add_path ~/.local/bin'
-        unless: fish -c 'contains ~/.local/bin $PATH'
+        # Check fish's own saved list ($fish_user_paths), not $PATH: tweed
+        # usually first runs from bash, and Fedora's ~/.bashrc already puts
+        # ~/.local/bin on PATH, so checking $PATH would always skip this.
+        # `set -Up` (universal, prepend) saves it permanently and always
+        # exits 0, unlike fish_add_path.
+        run: mkdir -p ~/.local/bin && fish -c 'set -Up fish_user_paths ~/.local/bin'
+        unless: fish -c 'contains ~/.local/bin $fish_user_paths'
 
   desktop:
     description: GNOME tweaks, extensions from Fedora repos, power settings, kitty
