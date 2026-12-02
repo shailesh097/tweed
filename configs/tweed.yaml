@@ -46,9 +46,10 @@ modules:
       - name: create ~/Workspace
         run: mkdir -p "$HOME/Workspace"
         unless: test -d "$HOME/Workspace"
-      - name: git identity
-        run: git config --global user.name "shailesh097" && git config --global user.email "sailesh.pokharel.234@gmail.com"
-        unless: git config --global user.email >/dev/null
+      # Run `tweed init` and uncomment below in ~/.config/tweed/tweed.yaml with your own details:
+      # - name: git identity
+      #   run: git config --global user.name "Your Name" && git config --global user.email "you@example.com"
+      #   unless: git config --global user.email >/dev/null
 
   shell:
     description: fish shell and Starship prompt
