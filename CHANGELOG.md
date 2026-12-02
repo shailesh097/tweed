@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- fish PATH step was skipped on a fresh install because it checked `$PATH`, which already contains `~/.local/bin` when tweed runs from bash; it now checks `$fish_user_paths`
+
 ### Removed
 - Personal git identity from the built-in config. Add your own in `~/.config/tweed/tweed.yaml` (a commented example is included; run `tweed init` to get a copy)
 
