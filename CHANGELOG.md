@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+- Personal git identity from the built-in config. Add your own in `~/.config/tweed/tweed.yaml` (a commented example is included; run `tweed init` to get a copy)
+
 ## [0.2.2] - 2026-11-30
 
 ### Added
