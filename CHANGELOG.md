@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `tweed version` also prints the git commit, build date, Go version and platform; builds made with plain `go build` or `go install` show the commit and version too
+
 ### Changed (breaking)
 - Default config: modules merged into `core` (was `base` + `shell`), `desktop` (was `desktop` + `dev` + `apps`) and `nvidia`.
   Profiles: `workstation` = `[core, desktop, nvidia]`, `workstation-no-gpu` = `[core, desktop]`, `server` = `[core]`.

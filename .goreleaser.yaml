@@ -14,7 +14,10 @@ builds:
     goos: [linux]
     goarch: [amd64, arm64]
     flags: [-trimpath]
-    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    ldflags:
+      [
+        "-s -w -X main.version={{ .Version }} -X main.commit={{ .Commit }} -X main.date={{ .Date }}",
+      ]
 
 archives:
   - formats: [tar.gz]
@@ -37,4 +40,4 @@ changelog:
     - title: Other
       order: 999
   filters:
-    exclude: ['^docs:', '^test:', '^chore:', '^ci:']
+    exclude: ["^docs:", "^test:", "^chore:", "^ci:"]

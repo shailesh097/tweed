@@ -14,6 +14,7 @@ import (
 	"syscall"
 
 	"github.com/shailesh097/tweed/configs"
+	"github.com/shailesh097/tweed/internal/buildinfo"
 	"github.com/shailesh097/tweed/internal/config"
 	"github.com/shailesh097/tweed/internal/runner"
 	"github.com/shailesh097/tweed/internal/steps"
@@ -43,7 +44,7 @@ Examples:
 `
 
 // Run executes the CLI and returns the process exit code.
-func Run(args []string, version string) int {
+func Run(args []string, info buildinfo.Info) int {
 	log := ui.New()
 	if len(args) == 0 {
 		fmt.Fprint(os.Stderr, usage)
@@ -63,7 +64,7 @@ func Run(args []string, version string) int {
 	case "init":
 		err = runInit(rest, log)
 	case "version", "--version", "-v":
-		fmt.Println("tweed", version)
+		fmt.Println(info)
 	case "help", "-h", "--help":
 		fmt.Print(usage)
 	default:
