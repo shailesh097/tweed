@@ -9,6 +9,7 @@ versioning: [SemVer](https://semver.org/).
 - `tweed version` also prints the git commit, build date, Go version and platform; builds made with plain `go build` or `go install` show the commit and version too
 
 ### Changed (breaking)
+- Supported Fedora releases are now 44 and 45 (Fedora 43 reaches end of life on 2026-12-09); the README lists everything the default profile changes
 - Default config: modules merged into `core` (was `base` + `shell`), `desktop` (was `desktop` + `dev` + `apps`) and `nvidia`.
   Profiles: `workstation` = `[core, desktop, nvidia]`, `workstation-no-gpu` = `[core, desktop]`, `server` = `[core]`.
   The same packages, repos, settings and commands are applied. **Migration:** replace `-m base`/`-m shell` with `-m core`
