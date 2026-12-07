@@ -309,7 +309,7 @@ func (s *dnfPackagesStep) Apply(ctx context.Context, r runner.Runner) error {
 	case err != nil:
 		s.warnings = append(s.warnings, fmt.Sprintf("Could not verify the install: %v", err))
 	case !done:
-		s.warnings = append(s.warnings, fmt.Sprintf("still not installed (no matching package in the enabled repos?): %s", strings.Join(s.missing, ", ")))
+		s.warnings = append(s.warnings, fmt.Sprintf("these packages could not be found in enabled repos: %s", strings.Join(s.missing, ", ")))
 	}
 	return nil
 }
