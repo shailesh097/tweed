@@ -5,6 +5,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/shailesh097/tweed/internal/buildinfo"
 )
 
 func TestMultiFlag(t *testing.T) {
@@ -31,7 +33,7 @@ func TestListBuiltinConfig(t *testing.T) {
 }
 
 func TestRunUnknownCommand(t *testing.T) {
-	if code := Run([]string{"frobnicate"}, "test"); code != 2 {
+	if code := Run([]string{"frobnicate"}, buildinfo.Info{Version: "test"}); code != 2 {
 		t.Errorf("exit code = %d, want 2", code)
 	}
 }
