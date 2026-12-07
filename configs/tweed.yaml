@@ -6,7 +6,7 @@
 #
 # Step order inside a module: dnf_config → repos → upgrade → dnf → flatpak → gsettings → commands
 # Everything is idempotent: steps that are already done are skipped.
-# Requires Fedora 41+ (dnf5).
+# Requires Fedora 44+ (dnf5).
 
 profiles:
   workstation: [core, desktop, nvidia]
