@@ -75,7 +75,7 @@
 
 Goal: CI catches the bugs that dry-run can't.
 
-- [ ] CI job that **really applies** `base`, `shell`, `dev`, `apps` in a Fedora container as a non-root user with passwordless sudo
+- [ ] CI job that **really applies** `core` (and the non-GNOME steps of `desktop`) in a Fedora container as a non-root user with passwordless sudo
 - [ ] Idempotency check: apply twice; the second run must report `0 applied`
 - [ ] Matrix: `fedora:44`, `fedora:45`; weekly `fedora:rawhide` job allowed to fail
 - [ ] Golden tests for dry-run output of the built-in config (`go test ./... -update` refreshes them)
@@ -97,7 +97,7 @@ Goal: everything that exists today works on both supported releases.
 - [ ] Verify RPM Fusion setup on Fedora 45, which enforces RPM signature checks by default
 - [ ] `doctor`: read `SUPPORT_END` from `/etc/os-release` and warn on end-of-life releases; warn on untested releases
 - [ ] `doctor`: only require the tools the selected profile needs (no `flatpak`/`gsettings` for `server`)
-- [ ] `server` profile: install `flatpak` before adding Flathub, or move Flathub out of `base`
+- [ ] `server` profile: install `flatpak` before adding Flathub, or move Flathub out of `core`
 - [ ] Deprecate the `x11` module (recent Fedora has no GNOME X11 session)
 - [ ] Network check before apply with a clear error
 - [ ] Timeout and one retry for network steps (dnf, flatpak, git clone)

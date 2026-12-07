@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed (breaking)
+- Default config: modules merged into `core` (was `base` + `shell`), `desktop` (was `desktop` + `dev` + `apps`) and `nvidia`.
+  Profiles: `workstation` = `[core, desktop, nvidia]`, `workstation-no-gpu` = `[core, desktop]`, `server` = `[core]`.
+  The same packages, repos, settings and commands are applied. **Migration:** replace `-m base`/`-m shell` with `-m core`
+  and `-m dev`/`-m apps` with `-m desktop`; your own `~/.config/tweed/tweed.yaml` is not affected
+
 ### Fixed
 - fish PATH step was skipped on a fresh install because it checked `$PATH`, which already contains `~/.local/bin` when tweed runs from bash; it now checks `$fish_user_paths`
 - `--dry-run` now warns when a step can't check its state (e.g. a missing `flatpak` binary) instead of silently showing it as "would change"; the summary counts these steps

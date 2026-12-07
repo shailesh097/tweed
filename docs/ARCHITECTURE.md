@@ -15,7 +15,7 @@ internal/
 ## Flow of `tweed apply -p workstation`
 
 ```
-cli ──► config.Load ──► cfg.Resolve("workstation") ──► [base, shell, ...]
+cli ──► config.Load ──► cfg.Resolve("workstation") ──► [core, desktop, ...]
                                                            │
             for each module ─► steps.FromModule(m) ─► []Step
                                                            │

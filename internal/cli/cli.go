@@ -37,7 +37,7 @@ Run 'tweed <command> -h' for command flags.
 
 Examples:
   tweed apply --profile workstation --dry-run
-  tweed apply -m base -m dev
+  tweed apply -m core -m desktop
   tweed apply -p workstation --no-upgrade
   tweed list
 `
