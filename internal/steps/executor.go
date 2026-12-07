@@ -15,6 +15,9 @@ type Summary struct {
 	// Unchecked counts steps whose Check returned an error, so their state is
 	// unknown. They are still applied (or, in dry-run, shown as would-change).
 	Unchecked int
+	// Warnings counts problems reported by steps that applied successfully
+	// e.g. packages dnf skipped as unavailable.
+	Warnings int
 }
 
 // String formats the summary for the end-of-run report.
@@ -22,6 +25,9 @@ func (s Summary) String() string {
 	out := fmt.Sprintf("%d applied, %d already done, %d failed", s.Applied, s.Skipped, s.Failed)
 	if s.Unchecked > 0 {
 		out += fmt.Sprintf(", %d could not be checked", s.Unchecked)
+	}
+	if s.Warnings > 0 {
+		out += fmt.Sprintf(", %d warning(s)", s.Warnings)
 	}
 	return out
 }
@@ -71,6 +77,12 @@ func Execute(ctx context.Context, cfg *config.Config, modules []string, r runner
 			sum.Applied++
 			if !r.DryRun() {
 				log.Success("%s", st.Describe())
+				if w, ok := st.(Warner); ok {
+					for _, msg := range w.Warnings() {
+						sum.Warnings++
+						log.Warn("%s: %s", st.Describe(), msg)
+					}
+				}
 			}
 		}
 	}

@@ -29,6 +29,12 @@ type Step interface {
 	Apply(ctx context.Context, r runner.Runner) error
 }
 
+// Warner is implemented by steps whose Apply can succeed but still leave
+// something undone. Execute prints the warnings after a successful Apply.
+type Warner interface {
+	Warnings() []string
+}
+
 // Paths that steps read. Variables so tests can point them at temp dirs.
 var (
 	DNFConfPath = "/etc/dnf/dnf.conf"
@@ -254,8 +260,9 @@ func (s *upgradeStep) Apply(ctx context.Context, r runner.Runner) error {
 // ---- packages ---------------------------------------------------------------
 
 type dnfPackagesStep struct {
-	pkgs    []string
-	missing []string
+	pkgs     []string
+	missing  []string
+	warnings []string
 }
 
 func (s *dnfPackagesStep) Describe() string {
@@ -287,9 +294,28 @@ func (s *dnfPackagesStep) Check(ctx context.Context, r runner.Runner) (bool, err
 }
 
 func (s *dnfPackagesStep) Apply(ctx context.Context, r runner.Runner) error {
+	s.warnings = nil
 	args := append([]string{"install", "-y", "--skip-unavailable"}, s.missing...)
-	return r.Run(ctx, runner.Cmd{Name: "dnf", Args: args, Sudo: true})
+	if err := r.Run(ctx, runner.Cmd{Name: "dnf", Args: args, Sudo: true}); err != nil {
+		return err
+	}
+	if r.DryRun() {
+		return nil
+	}
+	// --skip-unavailable makes dnf succeed even when a name matches no
+	// package (often a typo). Check again so that doesn't go unnoticed.
+	done, err := s.Check(ctx, r)
+	switch {
+	case err != nil:
+		s.warnings = append(s.warnings, fmt.Sprintf("Could not verify the install: %v", err))
+	case !done:
+		s.warnings = append(s.warnings, fmt.Sprintf("still not installed (no matching package in the enabled repos?): %s", strings.Join(s.missing, ", ")))
+	}
+	return nil
 }
+
+// Warnings lists packages that were still missing after Apply.
+func (s *dnfPackagesStep) Warnings() []string { return s.warnings }
 
 type flatpakStep struct {
 	apps    []string
