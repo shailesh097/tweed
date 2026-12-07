@@ -32,7 +32,7 @@ modules:
 **Example configuration:**
 ```yaml
 profiles:
-  server: [base, shell]
+  server: [shell]
 
 modules:
   shell:
@@ -73,7 +73,7 @@ tweed doctor                                  # is this system ready?
 tweed list                                    # show profiles and modules
 tweed apply --profile workstation --dry-run   # preview
 tweed apply --profile workstation             # do it
-tweed apply -m dev,apps                       # just some modules
+tweed apply -m core,desktop                   # just some modules
 tweed init                                    # copy the default config to ~/.config/tweed/tweed.yaml to customise
 ```
 
