@@ -11,12 +11,12 @@ BIN_DIR="${BIN_DIR:-$HOME/.local/bin}"
 case "$(uname -m)" in
   x86_64)  ARCH=amd64 ;;
   aarch64) ARCH=arm64 ;;
-  *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+  *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
 esac
 
 VERSION="${VERSION:-$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | grep -m1 '"tag_name"' | cut -d'"' -f4)}"
 if [[ -z "$VERSION" ]]; then
-  echo "could not determine latest release" >&2
+  echo "Could not determine latest release" >&2
   exit 1
 fi
 
@@ -25,11 +25,11 @@ URL="https://github.com/$REPO/releases/download/$VERSION"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "==> Downloading tweed $VERSION ($ARCH)"
+echo "==> Downloading tweed $VERSION ($ARCH)..."
 curl -fsSL -o "$TMP/$TARBALL" "$URL/$TARBALL"
 curl -fsSL -o "$TMP/checksums.txt" "$URL/checksums.txt"
 
-echo "==> Verifying checksum"
+echo "==> Verifying checksum..."
 (cd "$TMP" && grep " $TARBALL\$" checksums.txt | sha256sum -c -)
 
 tar -xzf "$TMP/$TARBALL" -C "$TMP" tweed
@@ -40,4 +40,4 @@ case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
   *) echo "! $BIN_DIR is not in your PATH; add it, or run $BIN_DIR/tweed directly" ;;
 esac
-echo "Next: tweed doctor && tweed apply --profile workstation --dry-run"
+echo "Run 'tweed help' for list of available commands."

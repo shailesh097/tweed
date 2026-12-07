@@ -15,7 +15,7 @@ profiles:
 
 modules:
   core:
-    description: Core CLI tools, dnf tuning, RPM Fusion, Flathub, fish shell and Starship
+    description: Core CLI tools, dnf tuning and fish shell setup
     dnf_config:
       defaultyes: "True"
       max_parallel_downloads: "10"
@@ -48,7 +48,7 @@ modules:
         starship,
       ]
     commands:
-      - name: create ~/Workspace
+      - name: Create ~/Workspace
         run: mkdir -p "$HOME/Workspace"
         unless: test -d "$HOME/Workspace"
       # Personal git identity. tweed's tests reject an uncommented user.name /
@@ -57,11 +57,11 @@ modules:
       #   run: git config --global user.name "Your Name" && git config --global user.email "you@example.com"
       #   unless: git config --global user.email >/dev/null
 
-      - name: set fish as login shell
+      - name: Set fish as default shell
         run: sudo chsh -s /usr/bin/fish "$USER"
         unless: getent passwd "$USER" | grep -q '/usr/bin/fish$'
 
-      - name: add ~/.local/bin to fish PATH
+      - name: Add ~/.local/bin to fish PATH
         # Check fish's own saved list ($fish_user_paths), not $PATH: tweed
         # usually first runs from bash, and Fedora's ~/.bashrc already puts
         # ~/.local/bin on PATH, so checking $PATH would always skip this.
@@ -71,7 +71,7 @@ modules:
         unless: fish -c 'contains ~/.local/bin $fish_user_paths'
 
   desktop:
-    description: GNOME tweaks and extensions, kitty, editors (VS Code, Sublime, NvChad) and desktop apps
+    description: GNOME desktop setup
     repos:
       - id: vscode
         name: Visual Studio Code
@@ -104,6 +104,7 @@ modules:
       - md.obsidian.Obsidian
       - us.pixls.art.ART
       - org.localsend.localsend_app
+    # GNOME settings
     gsettings:
       - schema: org.gnome.desktop.wm.preferences
         key: button-layout
