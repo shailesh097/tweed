@@ -1,4 +1,4 @@
-# tweed
+# <a href="https://www.flaticon.com/free-icons/fedora" title="fedora icons"></a> tweed
 
 [![CI](https://github.com/shailesh097/tweed/actions/workflows/ci.yml/badge.svg)](https://github.com/shailesh097/tweed/actions/workflows/ci.yml)
 

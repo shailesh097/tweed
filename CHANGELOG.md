@@ -11,6 +11,9 @@ versioning: [SemVer](https://semver.org/).
   The same packages, repos, settings and commands are applied. **Migration:** replace `-m base`/`-m shell` with `-m core`
   and `-m dev`/`-m apps` with `-m desktop`; your own `~/.config/tweed/tweed.yaml` is not affected.
 
+### Changed
+- Release binaries are built with the latest stable Go instead of the minimum version in `go.mod`, so they include the latest standard-library security fixes
+
 ### Fixed
 - `dnf` step: packages that are still missing after `dnf install --skip-unavailable` (e.g. a typo or a package from a repo that isn't enabled) are now reported as warnings instead of being skipped silently.
 - fish PATH step was skipped on a fresh install because it checked `$PATH`, which already contains `~/.local/bin` when tweed runs from bash; it now checks `$fish_user_paths`.

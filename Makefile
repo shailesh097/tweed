@@ -38,7 +38,7 @@ tidy: ## Tidy go.mod / go.sum
 	go mod tidy
 
 .PHONY: check
-check: tidy fmt lint test ## Everything CI runs; use before pushing
+check: tidy fmt lint test vuln ## Everything CI runs; use before pushing
 
 .PHONY: dry-run
 dry-run: build ## Preview the workstation profile without changing anything
@@ -56,3 +56,7 @@ snapshot: ## Build release archives locally (needs goreleaser)
 .PHONY: clean
 clean: ## Remove build output
 	rm -rf bin dist coverage.out coverage.html
+
+.PHONY: vuln
+vuln: ## Check dependencies and the Go standard library for known vulnerabilities
+	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
