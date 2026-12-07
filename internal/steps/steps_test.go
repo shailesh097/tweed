@@ -258,3 +258,63 @@ func TestSummaryStringMentionsUnchecked(t *testing.T) {
 		t.Errorf("String() = %q, want it to mention 2 unchecked steps", got)
 	}
 }
+
+func TestDNFPackagesWarnsWhenStillMissing(t *testing.T) {
+	// "fsih" is a typo: dnf --skip-unavailable succeeds, but it stays missing.
+	f := &runner.Fake{Responses: map[string]runner.FakeResponse{
+		"rpm -q --whatprovides git fsih": {
+			Out: "git-2.47.0-1.fc44.x86_64\nno package provides fsih\n",
+			Err: runner.ExitError(1),
+		},
+	}}
+	s := &dnfPackagesStep{pkgs: []string{"git", "fsih"}}
+	if _, err := s.Check(ctx, f); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Apply(ctx, f); err != nil {
+		t.Fatal(err)
+	}
+	w := s.Warnings()
+	if len(w) != 1 || !strings.Contains(w[0], "fsih") {
+		t.Errorf("Warnings() = %q, want one warning naming fsih", w)
+	}
+}
+
+func TestDNFPackagesNoRecheckInDryRun(t *testing.T) {
+	f := &runner.Fake{Dry: true, Responses: map[string]runner.FakeResponse{
+		"rpm -q --whatprovides fish": {Out: "no package provides fish\n", Err: runner.ExitError(1)},
+	}}
+	s := &dnfPackagesStep{pkgs: []string{"fish"}}
+	if _, err := s.Check(ctx, f); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Apply(ctx, f); err != nil {
+		t.Fatal(err)
+	}
+	if w := s.Warnings(); len(w) != 0 {
+		t.Errorf("Warnings() = %q, want none in dry-run (nothing was installed)", w)
+	}
+}
+
+func TestExecuteReportsStepWarnings(t *testing.T) {
+	cfg := &config.Config{Modules: map[string]config.Module{"m": {DNF: []string{"fsih"}}}}
+	var buf bytes.Buffer
+	log := &ui.Logger{Out: &buf, Err: &buf}
+	f := &runner.Fake{Responses: map[string]runner.FakeResponse{
+		"rpm -q --whatprovides fsih": {Out: "no package provides fsih\n", Err: runner.ExitError(1)},
+	}}
+
+	sum, err := Execute(ctx, cfg, []string{"m"}, f, log, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum.Applied != 1 || sum.Warnings != 1 {
+		t.Errorf("sum = %+v, want 1 applied and 1 warning", sum)
+	}
+	if !strings.Contains(buf.String(), "still not installed") {
+		t.Errorf("no warning in output:\n%s", buf.String())
+	}
+	if got := sum.String(); !strings.Contains(got, "1 warning(s)") {
+		t.Errorf("String() = %q, want it to mention 1 warning", got)
+	}
+}

@@ -56,16 +56,16 @@
 - [x] fish PATH step: check `$fish_user_paths`, not `$PATH`. On a fresh install tweed runs from
       bash, whose default `~/.bashrc` already puts `~/.local/bin` on `PATH`, so the current
       `unless` passes and the step never runs. Use `set -Up fish_user_paths ~/.local/bin`.
-- [ ] Show `Check` errors during `--dry-run` as warnings (today a missing `flatpak` binary just looks like "would change")
+- [x] Show `Check` errors during `--dry-run` as warnings (today a missing `flatpak` binary just looks like "would change")
 - [ ] `dnf` step: after installing with `--skip-unavailable`, re-check and warn about packages that are
       still missing (a typo is currently skipped silently and shows as pending on every run)
-- [ ] Bump `go.mod` to a supported Go (1.26+, or add `toolchain go1.27.x`); release binaries are
+- [x] Bump `go.mod` to a supported Go (1.26+, or add `toolchain go1.27.x`); release binaries are
       currently built with Go 1.24, which no longer gets security fixes
 - [ ] Add `govulncheck` to CI
 - [ ] `tweed version` also prints commit and build date (ldflags; GoReleaser provides both)
-- [ ] Merge the Dependabot update for `upload-artifact` (v4 → v7; its branch is still unmerged); delete merged branches
+- [x] Merge the Dependabot update for `upload-artifact` (v4 → v7; its branch is still unmerged); delete merged branches
 - [ ] README: requirements → Fedora 44+; add "What the default profile changes" (packages, NVIDIA, login shell, GNOME settings)
-- [ ] CHANGELOG: record the fish PATH fix that is already on `main`
+- [x] CHANGELOG: record the fish PATH fix that is already on `main`
 
 ---
 
