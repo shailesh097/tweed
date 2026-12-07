@@ -51,7 +51,8 @@ modules:
       - name: create ~/Workspace
         run: mkdir -p "$HOME/Workspace"
         unless: test -d "$HOME/Workspace"
-      # Run `tweed init` and uncomment below in ~/.config/tweed/tweed.yaml with your own details:
+      # Personal git identity. tweed's tests reject an uncommented user.name /
+      # user.email in configs/tweed.yaml, so set it in ~/.config/tweed/tweed.yaml:
       # - name: git identity
       #   run: git config --global user.name "Your Name" && git config --global user.email "you@example.com"
       #   unless: git config --global user.email >/dev/null
