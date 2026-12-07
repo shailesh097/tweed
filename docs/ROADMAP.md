@@ -57,7 +57,7 @@
       bash, whose default `~/.bashrc` already puts `~/.local/bin` on `PATH`, so the current
       `unless` passes and the step never runs. Use `set -Up fish_user_paths ~/.local/bin`.
 - [x] Show `Check` errors during `--dry-run` as warnings (today a missing `flatpak` binary just looks like "would change")
-- [ ] `dnf` step: after installing with `--skip-unavailable`, re-check and warn about packages that are
+- [x] `dnf` step: after installing with `--skip-unavailable`, re-check and warn about packages that are
       still missing (a typo is currently skipped silently and shows as pending on every run)
 - [x] Bump `go.mod` to a supported Go (1.26+, or add `toolchain go1.27.x`); release binaries are
       currently built with Go 1.24, which no longer gets security fixes

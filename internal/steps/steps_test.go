@@ -311,7 +311,7 @@ func TestExecuteReportsStepWarnings(t *testing.T) {
 	if sum.Applied != 1 || sum.Warnings != 1 {
 		t.Errorf("sum = %+v, want 1 applied and 1 warning", sum)
 	}
-	if !strings.Contains(buf.String(), "still not installed") {
+	if !strings.Contains(buf.String(), "could not be found in enabled repos") {
 		t.Errorf("no warning in output:\n%s", buf.String())
 	}
 	if got := sum.String(); !strings.Contains(got, "1 warning(s)") {
