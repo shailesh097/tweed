@@ -2,20 +2,20 @@
 #
 #   tweed list                                   # show profiles and modules
 #   tweed apply --profile workstation --dry-run  # preview
-#   tweed apply -m dev,apps                      # apply specific modules
+#   tweed apply -m core,desktop                  # apply specific modules
 #
 # Step order inside a module: dnf_config → repos → upgrade → dnf → flatpak → gsettings → commands
 # Everything is idempotent: steps that are already done are skipped.
 # Requires Fedora 41+ (dnf5).
 
 profiles:
-  workstation: [base, shell, desktop, dev, apps, nvidia]
-  workstation-no-gpu: [base, shell, desktop, dev, apps]
-  server: [base, shell]
+  workstation: [core, desktop, nvidia]
+  workstation-no-gpu: [core, desktop]
+  server: [core]
 
 modules:
-  base:
-    description: Core CLI tools, dnf tuning, RPM Fusion and Flathub
+  core:
+    description: Core CLI tools, dnf tuning, RPM Fusion, Flathub, fish shell and Starship
     dnf_config:
       defaultyes: "True"
       max_parallel_downloads: "10"
@@ -23,6 +23,7 @@ modules:
       - builtin: rpmfusion-free
       - builtin: rpmfusion-nonfree
       - builtin: flathub
+      - copr: atim/starship
     upgrade: true # dnf upgrade once the repos are set up (skip with --no-upgrade)
     dnf:
       [
@@ -43,24 +44,19 @@ modules:
         make,
         golang,
         golangci-lint,
+        fish,
+        starship,
       ]
     commands:
       - name: create ~/Workspace
         run: mkdir -p "$HOME/Workspace"
         unless: test -d "$HOME/Workspace"
-      # Run `tweed init` and uncomment below in ~/.config/tweed/tweed.yaml with your own details:
+      # Personal git identity. tweed's tests reject an uncommented user.name /
+      # user.email in configs/tweed.yaml, so set it in ~/.config/tweed/tweed.yaml:
       # - name: git identity
       #   run: git config --global user.name "Your Name" && git config --global user.email "you@example.com"
       #   unless: git config --global user.email >/dev/null
 
-  shell:
-    description: fish shell and Starship prompt
-    repos:
-      - copr: atim/starship
-
-    dnf: [fish, starship]
-
-    commands:
       - name: set fish as login shell
         run: sudo chsh -s /usr/bin/fish "$USER"
         unless: getent passwd "$USER" | grep -q '/usr/bin/fish$'
@@ -75,8 +71,16 @@ modules:
         unless: fish -c 'contains ~/.local/bin $fish_user_paths'
 
   desktop:
-    description: GNOME tweaks, extensions from Fedora repos, power settings, kitty
+    description: GNOME tweaks and extensions, kitty, editors (VS Code, Sublime, NvChad) and desktop apps
+    repos:
+      - id: vscode
+        name: Visual Studio Code
+        baseurl: https://packages.microsoft.com/yumrepos/vscode
+        gpgkey: https://packages.microsoft.com/keys/microsoft.asc
+      - repofile: https://download.sublimetext.com/rpm/stable/x86_64/sublime-text.repo
+      - repofile: https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
     dnf:
+      # GNOME
       - gnome-tweaks
       - gnome-shell-extension-user-theme
       - gnome-shell-extension-caffeine
@@ -85,7 +89,21 @@ modules:
       - kitty
       - conky
       - xdotool
-    flatpak: [com.mattjakeman.ExtensionManager]
+      # editors
+      - code
+      - sublime-text
+      # apps
+      - brave-browser
+      - discord
+      - vlc
+      - gparted
+      - rawtherapee
+    flatpak:
+      - com.mattjakeman.ExtensionManager
+      - com.spotify.Client
+      - md.obsidian.Obsidian
+      - us.pixls.art.ART
+      - org.localsend.localsend_app
     gsettings:
       - schema: org.gnome.desktop.wm.preferences
         key: button-layout
@@ -103,31 +121,9 @@ modules:
       - name: kitty Catppuccin-Mocha theme
         run: kitty +kitten themes --reload-in=all Catppuccin-Mocha
         unless: test -f "$HOME/.config/kitty/current-theme.conf"
-
-  dev:
-    description: Editors (VS Code, Sublime Text, NvChad)
-    repos:
-      - id: vscode
-        name: Visual Studio Code
-        baseurl: https://packages.microsoft.com/yumrepos/vscode
-        gpgkey: https://packages.microsoft.com/keys/microsoft.asc
-      - repofile: https://download.sublimetext.com/rpm/stable/x86_64/sublime-text.repo
-    dnf: [code, sublime-text]
-    commands:
       - name: NvChad starter config
         run: git clone https://github.com/NvChad/starter "$HOME/.config/nvim"
         unless: test -d "$HOME/.config/nvim"
-
-  apps:
-    description: Desktop applications
-    repos:
-      - repofile: https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
-    dnf: [brave-browser, discord, vlc, gparted, rawtherapee]
-    flatpak:
-      - com.spotify.Client
-      - md.obsidian.Obsidian
-      - us.pixls.art.ART
-      - org.localsend.localsend_app
 
   nvidia:
     description: NVIDIA proprietary driver (akmod). Reboot afterwards.
