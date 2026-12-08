@@ -200,7 +200,7 @@ func (s *flathubStep) Check(ctx context.Context, r runner.Runner) (bool, error) 
 }
 
 func (s *flathubStep) Apply(ctx context.Context, r runner.Runner) error {
-	return r.Run(ctx, runner.Cmd{Name: "flatpak", Args: []string{"remote-add", "--if-not-exists", "flathub", flathubURL}})
+	return r.Run(ctx, runner.Cmd{Name: "flatpak", Args: []string{"remote-add", "--if-not-exists", "flathub", flathubURL}, Sudo: true})
 }
 
 type coprStep struct{ project string } // "owner/project"

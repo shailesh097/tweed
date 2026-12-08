@@ -362,3 +362,14 @@ func TestExecuteSkip(t *testing.T) {
 		t.Errorf("Ran = %v, want %v", f.Ran, want)
 	}
 }
+
+func TestFlathubAddsRemoteWithSudo(t *testing.T) {
+	f := &runner.Fake{}
+	if err := (&flathubStep{}).Apply(ctx, f); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"sudo flatpak remote-add --if-not-exists flathub " + flathubURL}
+	if !reflect.DeepEqual(f.Ran, want) {
+		t.Errorf("Ran = %v, want %v", f.Ran, want)
+	}
+}
