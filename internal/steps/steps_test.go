@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -316,5 +317,48 @@ func TestExecuteReportsStepWarnings(t *testing.T) {
 	}
 	if got := sum.String(); !strings.Contains(got, "1 warning(s)") {
 		t.Errorf("String() = %q, want it to mention 1 warning", got)
+	}
+}
+
+func TestEveryStepHasAType(t *testing.T) {
+	m := config.Module{
+		DNFConfig: map[string]string{"k": "v"},
+		Repos: []config.Repo{
+			{Builtin: "rpmfusion-free"}, {Builtin: "flathub"}, {Copr: "a/b"},
+			{RepoFile: "https://example.com/x.repo"}, {ID: "x", BaseURL: "https://example.com"},
+		},
+		Upgrade:   true,
+		DNF:       []string{"git"},
+		Flatpak:   []string{"org.example.App"},
+		GSettings: []config.GSetting{{Schema: "s", Key: "k", Value: "v"}},
+		Commands:  []config.Command{{Name: "c", Run: "true"}},
+	}
+	seen := map[string]bool{}
+	for _, st := range FromModule(m) {
+		typ := TypeOf(st)
+		if !slices.Contains(StepTypes, typ) {
+			t.Errorf("%s: TypeOf = %q, not in StepTypes", st.Describe(), typ)
+		}
+		seen[typ] = true
+	}
+	if len(seen) != len(StepTypes) {
+		t.Errorf("module produced types %v, want all of %v", seen, StepTypes)
+	}
+}
+
+func TestExecuteSkip(t *testing.T) {
+	cfg := &config.Config{Modules: map[string]config.Module{"m": {
+		GSettings: []config.GSetting{{Schema: "s", Key: "k", Value: "v"}},
+		Commands:  []config.Command{{Name: "c", Run: "true"}},
+	}}}
+	var buf bytes.Buffer
+	log := &ui.Logger{Out: &buf, Err: &buf}
+	f := &runner.Fake{}
+
+	if _, err := Execute(ctx, cfg, []string{"m"}, f, log, Options{Skip: map[string]bool{"gsettings": true}}); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"sh -c true"}; !reflect.DeepEqual(f.Ran, want) {
+		t.Errorf("Ran = %v, want %v", f.Ran, want)
 	}
 }

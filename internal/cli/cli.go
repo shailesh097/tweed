@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 
@@ -133,7 +134,7 @@ func runApply(ctx context.Context, args []string, log *ui.Logger) error {
 	fs := flag.NewFlagSet("apply", flag.ContinueOnError)
 	cfgPath := addConfigFlag(fs)
 	var profile string
-	var modules multiFlag
+	var modules, skip multiFlag
 	var dry, yes, keepGoing, noUpgrade bool
 	fs.StringVar(&profile, "profile", "", "profile to apply")
 	fs.StringVar(&profile, "p", "", "shorthand for --profile")
@@ -145,11 +146,20 @@ func runApply(ctx context.Context, args []string, log *ui.Logger) error {
 	fs.BoolVar(&yes, "y", false, "shorthand for --yes")
 	fs.BoolVar(&keepGoing, "keep-going", false, "continue after a failed step")
 	fs.BoolVar(&noUpgrade, "no-upgrade", false, "skip the 'dnf upgrade' of modules that set upgrade: true")
+	fs.Var(&skip, "skip", "step types to leave out, e.g. gsettings,flatpak (repeatable)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if fs.NArg() > 0 {
 		return fmt.Errorf("unexpected arguments: %v", fs.Args())
+	}
+
+	skipTypes := map[string]bool{}
+	for _, t := range skip {
+		if !slices.Contains(steps.StepTypes, t) {
+			return fmt.Errorf("--skip %s: unknown step type (valid: %s)", t, strings.Join(steps.StepTypes, ", "))
+		}
+		skipTypes[t] = true
 	}
 
 	cfg, src, err := loadConfig(*cfgPath)
@@ -179,7 +189,7 @@ func runApply(ctx context.Context, args []string, log *ui.Logger) error {
 
 	r := runner.NewExec(dry)
 	r.OnRun = func(c runner.Cmd) { log.Command(dry, c.String()) }
-	sum, err := steps.Execute(ctx, cfg, selected, r, log, steps.Options{KeepGoing: keepGoing, NoUpgrade: noUpgrade})
+	sum, err := steps.Execute(ctx, cfg, selected, r, log, steps.Options{KeepGoing: keepGoing, NoUpgrade: noUpgrade, Skip: skipTypes})
 	if dry {
 		if sum.Unchecked > 0 {
 			log.Header("summary: %d would change, %d already done, %d could not be checked", sum.Applied, sum.Skipped, sum.Unchecked)

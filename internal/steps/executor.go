@@ -34,8 +34,9 @@ func (s Summary) String() string {
 
 // Options controls Execute.
 type Options struct {
-	KeepGoing bool // continue after a failed step instead of stopping
-	NoUpgrade bool // leave out upgrade steps (apply --no-upgrade)
+	KeepGoing bool            // continue after a failed step instead of stopping
+	NoUpgrade bool            // leave out upgrade steps (apply --no-upgrade)
+	Skip      map[string]bool // skip a step
 }
 
 // Execute runs the steps of each named module in order.
@@ -50,6 +51,10 @@ func Execute(ctx context.Context, cfg *config.Config, modules []string, r runner
 			}
 			if _, ok := st.(*upgradeStep); ok && opt.NoUpgrade {
 				log.Skip("%s (skipped: --no-upgrade)", st.Describe())
+				continue
+			}
+			if t := TypeOf(st); opt.Skip[t] {
+				log.Skip("%s (skipped: --skip %s)", st.Describe(), t)
 				continue
 			}
 			done, err := st.Check(ctx, r)
