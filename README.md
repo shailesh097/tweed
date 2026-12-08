@@ -86,6 +86,7 @@ tweed version                                 # version, commit, build date and 
 | `-y, --yes` | Skip the confirmation prompt |
 | `--keep-going` | Don't stop at the first failed step |
 | `--no-upgrade` | Skip `dnf upgrade` in modules with `upgrade: true` |
+| `--skip` | Leave out step types, e.g. `--skip gsettings,flatpak`; repeatable |
 | `-c, --config` | Use a specific config file |
 
 Config lookup order: `--config` → `~/.config/tweed/tweed.yaml` → built-in default.

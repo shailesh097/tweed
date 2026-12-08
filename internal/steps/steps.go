@@ -68,6 +68,31 @@ func FromModule(m config.Module) []Step {
 	return out
 }
 
+// StepTypes are the step type names, spelled as the config keys that create them.
+var StepTypes = []string{"dnf_config", "repos", "upgrade", "dnf", "flatpak", "gsettings", "commands"}
+
+// TypeOf returns the step type of st, e.g. "gsettings".
+func TypeOf(st Step) string {
+	switch st.(type) {
+	case *dnfConfigStep:
+		return "dnf_config"
+	case *rpmFusionStep, *flathubStep, *coprStep, *repoFileStep, *inlineRepoStep:
+		return "repos"
+	case *upgradeStep:
+		return "upgrade"
+	case *dnfPackagesStep:
+		return "dnf"
+	case *flatpakStep:
+		return "flatpak"
+	case *gsettingStep:
+		return "gsettings"
+	case *commandStep:
+		return "commands"
+	default:
+		return ""
+	}
+}
+
 // ---- dnf.conf ---------------------------------------------------------------
 
 type dnfConfigStep struct{ key, value string }

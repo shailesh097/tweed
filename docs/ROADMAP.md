@@ -204,7 +204,7 @@ Goal: the built-in config contains no personal data, and one config works on sev
 - [ ] `--json` output for `apply`, `status`, `list`
 - [ ] Log file per run in `~/.local/state/tweed/logs/`; `tweed log` shows the last run
 - [ ] sudo keep-alive: ask once up front and refresh in the background so long runs don't stop at a password prompt
-- [ ] `--only` / `--skip` filters by step type (e.g. `--skip flatpak`)
+- [ ] `--only` filter by step type (`--skip` shipped in v0.3)
 - [ ] `--verbose` / `--quiet`; documented exit codes
 - [ ] Lock file so two runs can't overlap
 
