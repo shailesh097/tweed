@@ -48,6 +48,7 @@ Versioning follows [SemVer](https://semver.org/). Before 1.0, minor versions may
 change the config format; note it in the changelog.
 
 ## Testing changes that touch the system
-
-Unit tests use `runner.Fake` and never touch your machine. For real runs, use a
-Fedora VM (GNOME Boxes) or `make fedora-test`, never only your daily driver.
+Unit tests use `runner.Fake` and never touch your machine. For real runs, use
+`make container-apply` (applies `core` and `desktop` without GNOME steps in a
+Fedora container, same as CI) or a Fedora VM (GNOME Boxes) for GNOME steps,
+never only your daily driver.
