@@ -52,3 +52,17 @@ jobs:
       - run: ./tweed list
       - run: ./tweed apply --profile workstation --dry-run
       - run: ./tweed apply --profile server --dry-run
+
+  apply:
+    name: Apply on Fedora
+    needs: test
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:44
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: tweed-linux-amd64
+          path: bin
+      - run: bash scripts/container-apply.sh bin/tweed
