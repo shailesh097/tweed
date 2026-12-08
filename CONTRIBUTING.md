@@ -51,4 +51,8 @@ change the config format; note it in the changelog.
 Unit tests use `runner.Fake` and never touch your machine. For real runs, use
 `make container-apply` (applies `core` and `desktop` without GNOME steps in a
 Fedora container, same as CI) or a Fedora VM (GNOME Boxes) for GNOME steps,
-never only your daily driver.
+never only your daily driver. 
+`make container-apply` (applies `core` and `desktop` without GNOME steps in a
+Fedora container twice, same as CI; the second run must change nothing)
+
+

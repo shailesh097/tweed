@@ -18,4 +18,17 @@ chmod 0440 /etc/sudoers.d/tester
 install -m 0755 "$bin" /usr/local/bin/tweed
 
 # No GNOME session here: gsettings and Flatpak apps are tested in a VM.
-sudo -u tester -H tweed apply -m core,desktop --skip gsettings,flatpak --yes
+apply() { sudo -u tester -H tweed apply -m core,desktop --skip gsettings,flatpak --yes; }
+
+echo "### First run: set everything up"
+apply
+
+# Idempotency: every step is done now, so a second run must apply nothing.
+echo "### Second run: must change nothing"
+out=$(apply 2>&1 | tee /dev/stderr)
+if ! grep -q '^==> summary: 0 applied,' <<<"$out"; then
+	echo "Idempotency check failed: the second run applied these steps again:" >&2
+	grep '✓' <<<"$out" >&2 || true
+	exit 1
+fi
+echo "Idempotency check passed"
