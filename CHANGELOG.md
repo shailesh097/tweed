@@ -5,6 +5,9 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Flathub is added with `sudo`, so it no longer needs a polkit agent (failed over SSH, on Server and in containers)
+
 ### Added
 - `apply --skip <type>` leaves out step types (`dnf_config`, `repos`, `upgrade`, `dnf`, `flatpak`, `gsettings`, `commands`), e.g. `--skip gsettings,flatpak` on a machine without a GNOME session
 
