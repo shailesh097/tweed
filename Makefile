@@ -51,6 +51,11 @@ fedora-test: ## Dry-run inside a fresh Fedora container (needs podman)
 	podman run --rm -v $(CURDIR):/src:Z -w /src registry.fedoraproject.org/fedora:latest \
 		sh -c 'dnf install -y golang >/dev/null && go run $(PKG) apply -p workstation --dry-run'
 
+.PHONY: container-apply
+container-apply: build ## Really apply core + desktop in a fresh Fedora container (needs podman)
+	podman run --rm -v $(CURDIR):/src:ro,Z -w /src registry.fedoraproject.org/fedora:44 \
+		scripts/container-apply.sh bin/tweed
+
 .PHONY: snapshot
 snapshot: ## Build release archives locally (needs goreleaser)
 	goreleaser release --snapshot --clean

@@ -21,7 +21,7 @@ modules:
   <name>:
     description: <text shown by `tweed list`>
     dnf_config:  {<key>: "<value>"}
-    repos:       [<repo>, ...]
+    repos:       [<repo>, ...] # available repos: builtin, copr, repofile, inline
     upgrade:     true | false
     dnf:         [<package>, ...]
     flatpak:     [<app id>, ...]
