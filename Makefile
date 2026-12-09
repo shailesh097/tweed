@@ -4,6 +4,7 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT  ?= $(shell git rev-parse HEAD 2>/dev/null)
 DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS := -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
+FEDORA ?= 44
 
 .DEFAULT_GOAL := help
 
@@ -52,8 +53,8 @@ fedora-test: ## Dry-run inside a fresh Fedora container (needs podman)
 		sh -c 'dnf install -y golang >/dev/null && go run $(PKG) apply -p workstation --dry-run'
 
 .PHONY: container-apply
-container-apply: build ## Really apply core + desktop in a fresh Fedora container (needs podman)
-	podman run --rm -v $(CURDIR):/src:ro,Z -w /src registry.fedoraproject.org/fedora:44 \
+container-apply: build ## Really apply core + desktop twice in a Fedora container (FEDORA=44|45|rawhide; needs podman)
+	podman run --rm -v $(CURDIR):/src:ro,Z -w /src registry.fedoraproject.org/fedora:$(FEDORA) \
 		scripts/container-apply.sh bin/tweed
 
 .PHONY: snapshot

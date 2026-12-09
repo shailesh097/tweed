@@ -77,7 +77,7 @@ Goal: CI catches the bugs that dry-run can't.
 
 - [x] CI job that **really applies** `core` (and the non-GNOME steps of `desktop`) in a Fedora container as a non-root user with passwordless sudo
 - [x] Idempotency check: apply twice; the second run must report `0 applied`
-- [ ] Matrix: `fedora:44`, `fedora:45`; weekly `fedora:rawhide` job allowed to fail
+- [x] Matrix: `fedora:44`, `fedora:45`; weekly `fedora:rawhide` job allowed to fail
 - [ ] Golden tests for dry-run output of the built-in config (`go test ./... -update` refreshes them)
 - [ ] Table-driven tests for every step type: already done / needs apply / check error
 - [ ] `FuzzParse` for the config parser
