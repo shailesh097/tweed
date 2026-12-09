@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 5 * * 1" # Mondays 05:23 UTC: weekly run, incl. Rawhide
+  workflow_dispatch: # "Run workflow" button in the Actions tab
 
 permissions:
   contents: read
@@ -54,10 +57,30 @@ jobs:
       - run: ./tweed apply --profile server --dry-run
 
   apply:
-    name: Apply on Fedora
+    name: Apply on Fedora ${{ matrix.fedora }}
     needs: test
     runs-on: ubuntu-latest
-    container: registry.fedoraproject.org/fedora:44
+    container: registry.fedoraproject.org/fedora:${{ matrix.fedora }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        fedora: ["44", "45"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: tweed-linux-amd64
+          path: bin
+      - run: bash scripts/container-apply.sh bin/tweed
+
+  apply-rawhide:
+    name: Apply on Fedora Rawhide
+    # Weekly and by hand only, so Rawhide breakage never blocks a PR.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:rawhide
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
