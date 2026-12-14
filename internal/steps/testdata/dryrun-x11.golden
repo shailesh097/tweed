@@ -1,0 +1,4 @@
+==> module x11
+  dnf: 2 package(s)
+  [dry-run] $ sudo dnf install -y --skip-unavailable gnome-session-xsession gnome-classic-session-xsession
+summary: 1 would change, 0 already done

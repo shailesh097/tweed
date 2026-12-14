@@ -68,3 +68,7 @@ clean: ## Remove build output
 .PHONY: vuln
 vuln: ## Check dependencies and the Go standard library for known vulnerabilities
 	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+.PHONY: golden
+golden: ## Refresh the dry-run golden files after an intended change, then review git diff
+	go test ./internal/steps -run TestGoldenDryRun -update

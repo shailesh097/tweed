@@ -1,0 +1,25 @@
+==> module desktop
+  repo: vscode
+  [dry-run] $ sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc
+  [dry-run] $ sudo tee /etc/yum.repos.d/vscode.repo  <<< [vscode]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc
+  repo: sublime-text.repo
+  [dry-run] $ sudo dnf config-manager addrepo --from-repofile=https://download.sublimetext.com/rpm/stable/x86_64/sublime-text.repo
+  repo: brave-browser.repo
+  [dry-run] $ sudo dnf config-manager addrepo --from-repofile=https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
+  dnf: 15 package(s)
+  [dry-run] $ sudo dnf install -y --skip-unavailable gnome-tweaks gnome-shell-extension-user-theme gnome-shell-extension-caffeine gnome-shell-extension-appindicator gnome-shell-extension-workspace-indicator kitty conky xdotool code sublime-text brave-browser discord vlc gparted rawtherapee
+  flatpak: 5 app(s)
+  [dry-run] $ flatpak install -y --noninteractive flathub com.mattjakeman.ExtensionManager com.spotify.Client md.obsidian.Obsidian us.pixls.art.ART org.localsend.localsend_app
+  gsettings: org.gnome.desktop.wm.preferences button-layout = appmenu:minimize,maximize,close
+  [dry-run] $ gsettings set org.gnome.desktop.wm.preferences button-layout appmenu:minimize,maximize,close
+  gsettings: org.gnome.desktop.session idle-delay = 500
+  [dry-run] $ gsettings set org.gnome.desktop.session idle-delay 500
+  gsettings: org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type = nothing
+  [dry-run] $ gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type nothing
+  gsettings: org.gnome.settings-daemon.plugins.power power-button-action = nothing
+  [dry-run] $ gsettings set org.gnome.settings-daemon.plugins.power power-button-action nothing
+  command: kitty Catppuccin-Mocha theme
+  [dry-run] $ sh -c 'kitty +kitten themes --reload-in=all Catppuccin-Mocha'
+  command: NvChad starter config
+  [dry-run] $ sh -c 'git clone https://github.com/NvChad/starter "$HOME/.config/nvim"'
+summary: 11 would change, 0 already done

@@ -54,4 +54,10 @@ a Fedora container, same as CI; the second run must change nothing; pick the
 release with `FEDORA=45` or `FEDORA=rawhide`) or a Fedora VM for
 GNOME steps, never only your daily driver.
 
+## Golden files
+`internal/steps/testdata/dryrun-<module>.golden` hold the dry-run output of every
+module in the built-in config on a fresh system. If you change `configs/tweed.yaml`
+or a step, `go test` fails until you run `make golden` and commit the updated files.
+Review that diff: it shows exactly which commands your change adds or removes.
+
 
