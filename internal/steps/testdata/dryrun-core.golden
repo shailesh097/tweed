@@ -1,0 +1,24 @@
+==> module core
+  dnf.conf: defaultyes=True
+  [dry-run] $ sudo tee -a /etc/dnf/dnf.conf  <<< defaultyes=True
+  dnf.conf: max_parallel_downloads=10
+  [dry-run] $ sudo tee -a /etc/dnf/dnf.conf  <<< max_parallel_downloads=10
+  repo: RPM Fusion free
+  [dry-run] $ sudo dnf install -y https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-44.noarch.rpm
+  repo: RPM Fusion nonfree
+  [dry-run] $ sudo dnf install -y https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-44.noarch.rpm
+  repo: Flathub
+  [dry-run] $ sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  repo: COPR atim/starship
+  [dry-run] $ sudo dnf copr enable -y atim/starship
+  upgrade: system packages
+  [dry-run] $ sudo dnf upgrade -y --refresh
+  dnf: 19 package(s)
+  [dry-run] $ sudo dnf install -y --skip-unavailable curl wget git neovim fzf btop nvtop fastfetch zoxide tldr eza npm rsync unzip make golang golangci-lint fish starship
+  command: Create ~/Workspace
+  [dry-run] $ sh -c 'mkdir -p "$HOME/Workspace"'
+  command: Set fish as default shell
+  [dry-run] $ sh -c 'sudo chsh -s /usr/bin/fish "$USER"'
+  command: Add ~/.local/bin to fish PATH
+  [dry-run] $ sh -c 'mkdir -p ~/.local/bin && fish -c '\''set -Up fish_user_paths ~/.local/bin'\'''
+summary: 11 would change, 0 already done

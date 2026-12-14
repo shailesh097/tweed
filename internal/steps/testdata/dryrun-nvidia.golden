@@ -1,0 +1,4 @@
+==> module nvidia
+  dnf: 2 package(s)
+  [dry-run] $ sudo dnf install -y --skip-unavailable akmod-nvidia xorg-x11-drv-nvidia-cuda
+summary: 1 would change, 0 already done
