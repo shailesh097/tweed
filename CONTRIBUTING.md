@@ -60,4 +60,11 @@ module in the built-in config on a fresh system. If you change `configs/tweed.ya
 or a step, `go test` fails until you run `make golden` and commit the updated files.
 Review that diff: it shows exactly which commands your change adds or removes.
 
+## Step tests
+
+Every step has three rows in `TestStepStates` (`internal/steps/check_test.go`):
+**already done**, **needs apply** and **check error**. When you add a new step,
+add its three rows; the test fails until you do.
+
+
 
