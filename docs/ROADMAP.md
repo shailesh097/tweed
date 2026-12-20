@@ -79,7 +79,7 @@ Goal: CI catches the bugs that dry-run can't.
 - [x] Idempotency check: apply twice; the second run must report `0 applied`
 - [x] Matrix: `fedora:44`, `fedora:45`; weekly `fedora:rawhide` job allowed to fail
 - [x] Golden tests for dry-run output of the built-in config (`go test ./... -update` refreshes them)
-- [ ] Table-driven tests for every step type: already done / needs apply / check error
+- [x] Table-driven tests for every step type: already done / needs apply / check error
 - [ ] `FuzzParse` for the config parser
 - [ ] Coverage report in CI; target ≥ 70 % for `internal/steps` and `internal/config`
 - [ ] `docs/testing.md`: how to test GNOME-only steps in a GNOME Boxes VM (snapshot → apply → revert)
