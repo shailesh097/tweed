@@ -88,7 +88,7 @@ func TestStepStates(t *testing.T) {
 		{kind: kindDone, step: &upgradeStep{},
 			resp: map[string]runner.FakeResponse{"dnf check-upgrade -q": {}}, wantDone: true},
 		{kind: kindApply, step: &upgradeStep{},
-			resp:    map[string]runner.FakeResponse{"dnf check-upgrade -q": {Err: runner.ExitError(dnfUpgradesAvailable)}},
+			resp:    map[string]runner.FakeResponse{"dnf check-upgrade -q": {Err: runner.ExitError(100)}},
 			wantRun: []string{"sudo dnf upgrade -y --refresh"}},
 		{kind: kindFails, step: &upgradeStep{}, // e.g. no network
 			resp: map[string]runner.FakeResponse{"dnf check-upgrade -q": {Err: exit1}}, wantErr: true},
