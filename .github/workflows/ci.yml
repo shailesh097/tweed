@@ -89,3 +89,23 @@ jobs:
           name: tweed-linux-amd64
           path: bin
       - run: bash scripts/container-apply.sh bin/tweed
+
+  fuzz:
+    name: Fuzz the config parser
+    # Weekly and by hand only: the input is random, so it must not block a PR.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make fuzz FUZZTIME=5m
+      - name: Save the failing input
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-failure
+          path: internal/config/testdata/fuzz
+          if-no-files-found: ignore

@@ -66,5 +66,10 @@ Every step has three rows in `TestStepStates` (`internal/steps/check_test.go`):
 **already done**, **needs apply** and **check error**. When you add a new step,
 add its three rows; the test fails until you do.
 
+## Fuzz test
 
+`make fuzz` gives random input to the config parser for one minute (`FUZZTIME=5m`
+for longer). CI does this every week. If it finds a bug, Go saves the input in
+`internal/config/testdata/fuzz/FuzzParse/`. Fix the bug and commit that file too:
+from then on, `go test` checks it on every run.s
 

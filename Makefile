@@ -5,6 +5,7 @@ COMMIT  ?= $(shell git rev-parse HEAD 2>/dev/null)
 DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS := -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
 FEDORA ?= 44
+FUZZTIME ?= 1m
 
 .DEFAULT_GOAL := help
 
@@ -72,3 +73,7 @@ vuln: ## Check dependencies and the Go standard library for known vulnerabilitie
 .PHONY: golden
 golden: ## Refresh the dry-run golden files after an intended change, then review git diff
 	go test ./internal/steps -run TestGoldenDryRun -update
+
+.PHONY: fuzz
+fuzz: ## Try random input on the config parser (FUZZTIME=5m for longer)
+	go test ./internal/config -run '^$$' -fuzz '^FuzzParse$$' -fuzztime $(FUZZTIME) -fuzzminimizetime 1s
